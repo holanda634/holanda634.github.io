@@ -1160,19 +1160,31 @@ function abrirVisor(url, titulo) {
 }
 function cerrarVisor() { const v = document.getElementById('visor'); if (v) { v.remove(); document.body.style.overflow = ''; } }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarVisor(); });
-/* Celular: deslizar a los lados = pasar a la sección siguiente o anterior. */
+/* Celular: deslizar a los lados = pasar a la sección siguiente o anterior; la pantalla sigue al dedo y la otra entra desde el borde. */
 (() => {
   let t0 = null;
   const desliza = el => { for (let p = el; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if ((o === 'auto' || o === 'scroll') && p.scrollWidth > p.clientWidth + 2) return true; } return false; };
+  const vecina = dx => { const orden = NAV().map(n => n[0]), i = orden.indexOf(E.vista), j = i + (dx < 0 ? 1 : -1); return i < 0 || j < 0 || j >= orden.length ? null : orden[j]; };
+  const main = () => document.querySelector('main');
   document.addEventListener('touchstart', e => { t0 = null;
     if (!E.d || e.touches.length !== 1 || !matchMedia('(max-width:760px)').matches || E.menuM || document.getElementById('visor')) return;
     const el = e.target; if (el.closest('input,textarea,select,aside,.top') || desliza(el)) return;
-    t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }; }, { passive: true });
-  document.addEventListener('touchend', e => { if (!t0) return; const c = e.changedTouches[0], dx = c.clientX - t0.x, dy = c.clientY - t0.y; const r = t0; t0 = null;
-    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - r.t > 800) return;
-    const orden = NAV().map(n => n[0]), i = orden.indexOf(E.vista), j = i + (dx < 0 ? 1 : -1);
-    if (i < 0 || j < 0 || j >= orden.length) return;
-    E.deptoSel = null; ir(orden[j]); const m = document.querySelector('main'); if (m) m.classList.add(dx < 0 ? 'entraDer' : 'entraIzq'); }, { passive: true });
+    t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), modo: null }; }, { passive: true });
+  document.addEventListener('touchmove', e => { if (!t0) return; const c = e.touches[0], dx = c.clientX - t0.x, dy = c.clientY - t0.y;
+    if (!t0.modo) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; t0.modo = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v'; }
+    if (t0.modo !== 'h') return; const m = main(); if (!m) return;
+    const d = vecina(dx) ? dx : dx / 4; // sin vecina: resiste
+    m.style.transition = 'none'; m.style.transform = `translateX(${d}px)`; m.style.opacity = String(1 - Math.min(Math.abs(d) / window.innerWidth, 1) * 0.4); }, { passive: true });
+  document.addEventListener('touchend', e => { if (!t0) return; const r = t0; t0 = null; if (r.modo !== 'h') return;
+    const m = main(); if (!m) return; const c = e.changedTouches[0], dx = c.clientX - r.x, W = window.innerWidth;
+    const rapido = Math.abs(dx) > 40 && Date.now() - r.t < 300, destino = vecina(dx);
+    if (!destino || (Math.abs(dx) < W * 0.28 && !rapido)) { m.style.transition = 'transform .22s ease-out, opacity .22s'; m.style.transform = ''; m.style.opacity = ''; return; }
+    const sale = dx < 0 ? -W : W;
+    m.style.transition = 'transform .16s ease-in, opacity .16s'; m.style.transform = `translateX(${sale}px)`; m.style.opacity = '.6';
+    setTimeout(() => { E.deptoSel = null; ir(destino); const n = main(); if (!n) return;
+      n.style.transition = 'none'; n.style.transform = `translateX(${-sale}px)`; n.style.opacity = '.6';
+      requestAnimationFrame(() => requestAnimationFrame(() => { n.style.transition = 'transform .26s cubic-bezier(.2,.8,.2,1), opacity .26s'; n.style.transform = ''; n.style.opacity = ''; })); }, 160); }, { passive: true });
+  document.addEventListener('touchcancel', () => { if (t0 && t0.modo === 'h') { const m = main(); if (m) { m.style.transition = 'transform .2s'; m.style.transform = ''; m.style.opacity = ''; } } t0 = null; }, { passive: true });
 })();
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.closest('#visor') || e.ctrlKey || e.metaKey || e.shiftKey) return;
