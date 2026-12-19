@@ -76,6 +76,9 @@ details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-
 @media (max-width:760px){.miTop{grid-template-columns:1fr}}
 #login{max-width:400px;width:calc(100% - 32px);margin:14vh auto 0;align-self:flex-start}#login.card{padding:22px}
 .cargando{color:var(--gris);text-align:center;padding:30vh 0}
+button.marcaM{border:0;background:none;font-family:inherit;cursor:pointer;padding:0}.flechaM{width:16px!important;height:16px!important;color:var(--gris)!important}.top .marcaM[aria-expanded=true] .flechaM{transform:rotate(180deg)}.menuM{display:none}.chip{white-space:nowrap}
+@media (max-width:760px){aside button.masM{display:none}.top{z-index:40}.menuM{display:block;position:fixed;inset:0;top:52px;z-index:39;background:rgba(29,28,24,.35)}.menuGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:var(--card);padding:16px 14px 18px;border-bottom:1px solid var(--linea);border-radius:0 0 18px 18px;box-shadow:0 10px 30px rgba(0,0,0,.12)}.menuGrid button{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--suave);background:var(--card);border-radius:14px;padding:12px 4px;font:500 12.5px Inter,sans-serif;color:var(--ink);cursor:pointer;text-align:center}.menuGrid button.on{border-color:var(--verde);background:#eef3ea;color:var(--verde)}.menuGrid svg{width:30px;height:30px}}
+@media (max-width:760px){#salir,.top .avatar{display:none}.menuCaja{background:var(--card);border-bottom:1px solid var(--linea);border-radius:0 0 18px 18px;box-shadow:0 10px 30px rgba(0,0,0,.12)}.menuGrid{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important}.menuYo{display:flex;align-items:center;gap:12px;padding:12px 16px 16px;border-top:1px solid var(--suave);font-size:14px}.menuYo>div{flex:1;min-width:0}.menuYo strong{font-weight:600}.menuYo .btn{padding:8px 14px;font-size:13px;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -244,14 +247,15 @@ function pintar() {
   const [t, sub] = CABEZA[E.vista](d);
   const nombres = (d.residentes || []).filter(r => mismo(r.depto, d.depto)).map(r => r.nombre);
   $app.innerHTML = `<aside aria-label="Secciones"><div class="marca">${icono('marca')}Holanda 634</div>
-      ${NAV().map(([k, n]) => `<button data-v="${k}" class="${E.vista === k ? 'on' : ''}" title="${n}">${icono(k)}<span class="txt">${n}</span><span class="corto">${CORTO[k] || n}</span></button>`).join('')}</aside>
+      ${NAV().map(([k, n]) => `<button data-v="${k}" class="${E.vista === k ? 'on' : ''}${['inicio','mi','edificio','arreglos','deptos'].includes(k) ? '' : ' masM'}" title="${n}">${icono(k)}<span class="txt">${n}</span><span class="corto">${CORTO[k] || n}</span></button>`).join('')}</aside>
     <div class="col">
-      <div class="top"><span class="marcaM">${icono('marca')}Holanda 634</span><span class="saludoTop">Hola, <strong>${esc(d.yo.nombre)}</strong>${d.depto ? ' · depto ' + esc(d.depto) : ''}${E.carga ? ' · ' + rol() : ''}</span><span style="display:flex;align-items:center;gap:12px">${E.viejo ? '<span class="det actualizando">Actualizando…</span>' : ''}<button class="link" id="hayNuevo" hidden>Hay datos nuevos · ver</button><button class="link" id="salir">Salir</button><span class="avatar">${esc(d.depto || 'A')}</span></span></div>
+      <div class="top"><button class="marcaM" id="menuM" aria-expanded="${E.menuM ? 'true' : 'false'}">${icono('marca')}Holanda 634<svg class="flechaM" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="saludoTop">Hola, <strong>${esc(d.yo.nombre)}</strong>${d.depto ? ' · depto ' + esc(d.depto) : ''}${E.carga ? ' · ' + rol() : ''}</span><span style="display:flex;align-items:center;gap:12px">${E.viejo ? '<span class="det actualizando">Actualizando…</span>' : ''}<button class="link" id="hayNuevo" hidden>Hay datos nuevos · ver</button><button class="link" id="salir">Salir</button><span class="avatar">${esc(d.depto || 'A')}</span></span></div>
+      ${E.menuM ? `<div class="menuM" id="menuPanel"><div class="menuCaja"><div class="menuGrid">${NAV().map(([k, n]) => `<button data-vm="${k}" class="${E.vista === k ? 'on' : ''}">${icono(k)}<span>${n}</span></button>`).join('')}</div><div class="menuYo"><span class="avatar">${esc(d.depto || 'A')}</span><div><strong>${esc(d.yo.nombre)}</strong><div class="det">${d.depto ? 'Depto ' + esc(d.depto) : 'Administración'}${E.carga ? ' · ' + rol() : ''}</div></div><button class="btn sec" id="salirM">Cerrar sesión</button></div></div></div>` : ''}
       <main>${(E.vista === 'mi' && d.depto) ? cabMi(d) : ['edificio', 'arreglos', 'deptos', 'docs'].includes(E.vista) ? '' : `<div class="cab-${E.vista}"><h1>${esc(t)}</h1><div class="det">${esc(sub)}</div></div>`}${V[E.vista](d)}</main>
     </div>`;
   conectar();
 }
-function ir(v) { if (v !== E.vista) E.arreglo = null; E.vista = v; pintar(); window.scrollTo(0, 0); }
+function ir(v) { E.menuM = false; if (v !== E.vista) E.arreglo = null; E.vista = v; pintar(); window.scrollTo(0, 0); }
 
 /* ---------- piezas ---------- */
 const estadoPago = p => (!p || p.monto === '' || p.monto == null) ? ['Sin pago informado', 'mal'] : ['Pagó ' + peso(p.monto), 'ok'];
@@ -1117,6 +1121,9 @@ function cargaInvalida(msg) { if (msg === 'Código de carga no válido') { E.car
 function conectar() {
   const q = s => document.querySelectorAll(s), g = id => document.getElementById(id);
   q('aside button').forEach(b => b.addEventListener('click', () => { E.arreglo = null; E.deptoSel = null; ir(b.dataset.v); }));
+  g('menuM')?.addEventListener('click', () => { E.menuM = !E.menuM; pintar(); });
+  g('menuPanel')?.addEventListener('click', e => { if (e.target === g('menuPanel')) { E.menuM = false; pintar(); } });
+  q('[data-vm]').forEach(b => b.addEventListener('click', () => { E.menuM = false; E.arreglo = null; E.deptoSel = null; if (b.dataset.vm === E.vista) pintar(); else ir(b.dataset.vm); }));
   q('[data-docs]').forEach(b => b.addEventListener('click', () => { E.docTab = b.dataset.docs; ir('docs'); }));
   q('[data-ir]').forEach(b => b.addEventListener('click', () => ir(b.dataset.ir)));
   q('[data-mes]').forEach(b => b.addEventListener('click', () => { if (b.dataset.mes) { E.mes = b.dataset.mes; pintar(); } }));
@@ -1282,7 +1289,7 @@ function conectar() {
     try { const r = await post({ accion: 'quitarAnuncio', codigo: E.carga, fila: b.dataset.fila, texto: E.d.anuncios[+b.dataset.i].texto }); if (r.error) throw new Error(r.error); await cargar(); }
     catch (e) { b.textContent = 'No se pudo: ' + e.message; }
   }));
-  g('salir')?.addEventListener('click', () => { try { localStorage.removeItem('datos_' + E.codigo); } catch (e) {} ls.set('codigo', ''); E = { codigo: '', carga: '', d: null, vista: 'inicio', subMes: 'gastos' }; login(); });
+  [g('salir'), g('salirM')].forEach(b => b && b.addEventListener('click', () => { try { localStorage.removeItem('datos_' + E.codigo); } catch (e) {} ls.set('codigo', ''); E = { codigo: '', carga: '', d: null, vista: 'inicio', subMes: 'gastos' }; login(); }));
   g('sinCarga')?.addEventListener('click', () => { E.carga = ''; ls.set('codigoCarga', ''); ir('inicio'); });
   g('mesPend')?.addEventListener('change', e => { E.mesPend = e.target.value; pintar(); });
   g('fCarga')?.addEventListener('submit', async ev => {
