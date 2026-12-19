@@ -80,6 +80,8 @@ button.marcaM{border:0;background:none;font-family:inherit;cursor:pointer;paddin
 @media (max-width:760px){aside button.masM{display:none}.top{z-index:40}.menuM{display:block;position:fixed;inset:0;top:52px;z-index:39;background:rgba(29,28,24,.35)}.menuGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:var(--card);padding:16px 14px 18px;border-bottom:1px solid var(--linea);border-radius:0 0 18px 18px;box-shadow:0 10px 30px rgba(0,0,0,.12)}.menuGrid button{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--suave);background:var(--card);border-radius:14px;padding:12px 4px;font:500 12.5px Inter,sans-serif;color:var(--ink);cursor:pointer;text-align:center}.menuGrid button.on{border-color:var(--verde);background:#eef3ea;color:var(--verde)}.menuGrid svg{width:30px;height:30px}}
 @media (max-width:760px){#salir,.top .avatar{display:none}.menuCaja{background:var(--card);border-bottom:1px solid var(--linea);border-radius:0 0 18px 18px;box-shadow:0 10px 30px rgba(0,0,0,.12)}.menuGrid{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important}.menuYo{display:flex;align-items:center;gap:12px;padding:12px 16px 16px;border-top:1px solid var(--suave);font-size:14px}.menuYo>div{flex:1;min-width:0}.menuYo strong{font-weight:600}.menuYo .btn{padding:8px 14px;font-size:13px;white-space:nowrap}}
 @media (max-width:760px){.cabMi .edifSel{width:120px!important}.cabMi>div:last-child{min-width:0;flex:1}.cabMi h1{font-size:24px}.cabMi .btn{white-space:normal;max-width:100%}.cabMi .conCurita .curita{width:44px}html,body{overflow-x:hidden}main{min-width:0;max-width:100vw}}
+.tficha{font-size:13px;margin-top:4px}.tficha tbody th{background:none}.tficha thead th{text-align:right}.depChips{display:none}
+@media (max-width:760px){.compAbajo{grid-template-columns:1fr!important}.compMi>.card:first-child{display:none!important}.tablaComp7{display:none}.depChips{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px}.depChips button{min-width:52px;height:40px;border-radius:12px;border:1px solid var(--linea);background:var(--card);font:600 15px Inter,sans-serif;color:var(--ink);cursor:pointer}.depChips button.on{background:#fbefd2;border-color:#ecd39a;color:#6b4a12}.tficha th,.tficha td{padding:6px 5px;font-size:12.5px}.tficha tbody th{white-space:normal}}
 </style>
 </head>
 <body>
@@ -542,9 +544,9 @@ function fichaComp(d, otro) {
   const filas = FILAS_COMP.filter(([, f, txt]) => !txt && m.cobros.some(c => f(c)));
   return `<div class="fila" style="align-items:baseline"><strong style="font-weight:700;font-size:20px">Depto ${esc(el.depto)}</strong><span class="det">${esc(String(el.prorrateoPct).replace('.', ','))}% del gasto común</span></div>
     <div class="det" style="margin:2px 0 10px">${esc(el.propietario || '')}${igual ? ' · paga el mismo % que tú' : ''}</div>
-    <div class="rows"><div class="det"><span></span><span style="display:flex;gap:10px"><span style="width:74px">Tú</span><span style="width:74px">${esc(el.depto)}</span><span style="width:70px">Diferencia</span></span></div>
+    <table class="tcomp tficha"><thead><tr><th></th><th class="yo">Tú</th><th>${esc(el.depto)}</th><th>Diferencia</th></tr></thead><tbody>
     ${filas.map(([t, f, , k]) => { const dif = f(el) - f(yo);
-      return `<div${k ? ' style="font-weight:600"' : ''}><span>${t}</span><span style="display:flex;gap:10px"><span style="width:74px">${peso(f(yo))}</span><span style="width:74px">${peso(f(el))}</span><span style="width:70px" class="${dif ? 'det' : 'det'}">${dif ? (dif > 0 ? '+' : '') + peso(dif).replace('−', '−') : '='}</span></span></div>`; }).join('')}</div>
+      return `<tr${k ? ' class="sub"' : ''}><th>${t}</th><td class="yo">${peso(f(yo))}</td><td>${peso(f(el))}</td><td class="det">${dif ? (dif > 0 ? '+' : '') + peso(dif) : '='}</td></tr>`; }).join('')}</tbody></table>
     <div class="det" style="margin-top:8px">${igual ? 'Con el mismo %, el gasto común y los fondos deberían ser iguales; la diferencia normal está en el agua caliente y en las deudas.' : 'Los % son distintos, así que el gasto común no tiene por qué coincidir.'}</div>`;
 }
 
@@ -814,9 +816,10 @@ const V = {
     const sub = {
       meses: () => hist.length ? `<div class="card graf">${[...hist].reverse().map(barraMes).join('')}
           <div class="det" style="margin-top:6px">Gasto de cada mes, sin deuda anterior.${conExtra ? ' En ámbar, la cuota extraordinaria: pasa por encima para ver qué fue.' : ''} Toca un mes para verlo abajo.</div></div>` : '<p class="det">Todavía no hay meses anteriores.</p>',
-      comp: () => (E.compSel = E.compSel || (par && par.depto), '') + `<div class="card tablaWrap">${tablaComp(d, E.compSel)}</div>
+      comp: () => (E.compSel = E.compSel || (par && par.depto), '') + `<div class="card tablaWrap tablaComp7">${tablaComp(d, E.compSel)}</div>
         <h2>Compara tu depto con otro</h2>
-        <div class="compAbajo"><div class="card" style="padding:12px;display:flex;flex-direction:column;justify-content:center">${planoDeptos(d)}<div class="det" style="text-align:center;margin-top:6px">Pasa por una ventana (o tócala) para ver ese depto</div></div>
+        <div class="depChips">${d.mes(mesVista(d)).cobros.filter(c => !mismo(c.depto, d.depto)).map(c => `<button data-cmp="${esc(c.depto)}" class="${mismo(c.depto, E.compSel) ? 'on' : ''}">${esc(c.depto)}</button>`).join('')}</div>
+        <div class="compAbajo compMi"><div class="card" style="padding:12px;display:flex;flex-direction:column;justify-content:center">${planoDeptos(d)}<div class="det" style="text-align:center;margin-top:6px">Pasa por una ventana (o tócala) para ver ese depto</div></div>
           <div class="card" id="fichaComp">${fichaComp(d, E.compSel)}</div></div>`,
       gas: () => g ? `<div class="card graf">
           ${[...gasT].reverse().map(barraGas).join('')}
@@ -1137,6 +1140,8 @@ function conectar() {
   q('[data-taf]').forEach(b => b.addEventListener('click', () => { E.tabArrF = b.dataset.taf; pintar(); }));
   q('tr[data-arr]').forEach(b => b.addEventListener('keydown', e => { if (e.key === 'Enter') b.click(); }));
   dibujarPuntos(); requestAnimationFrame(dibujarPuntos); setTimeout(dibujarPuntos, 400);
+  q('[data-cmp]').forEach(b => b.addEventListener('click', () => { E.compSel = b.dataset.cmp; g('fichaComp').innerHTML = fichaComp(E.d, E.compSel);
+    q('[data-cmp]').forEach(o => o.classList.toggle('on', o === b)); q('.tcomp [data-col]').forEach(c => c.classList.toggle('sel', mismo(c.dataset.col, E.compSel))); }));
   q('.fachada .pz').forEach(z => {
     const tipo = z.closest('.fachada').dataset.tipo || 'comp';
     const elegir = () => { const dep = z.dataset.dep; z.closest('.fachada').querySelectorAll('.pz').forEach(o => o.classList.toggle('sel', o === z));
