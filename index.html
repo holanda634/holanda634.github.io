@@ -843,7 +843,7 @@ const V = {
           <details class="card" id="avisoPago" ${E.abrirAviso ? 'open' : ''}><summary style="display:flex;gap:12px;align-items:center">${isq('mi', 'terra')}<span><strong style="font-weight:600;display:block">Avisar que pagué</strong><span class="det">${avisoMes.length ? 'Ya avisaste ' + avisoMes.length + (avisoMes.length === 1 ? ' pago' : ' pagos') + ' este mes' : 'Con el comprobante, si lo tienes'}</span></span></summary>
             <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
               <div class="grid2"><label class="lbl">Monto<input id="apMonto" inputmode="numeric" value="${num(c.total)}"></label><label class="lbl">Fecha del pago<input id="apFecha" type="date" value="${hoyISO()}"></label></div>
-              <label class="lbl">Comprobante (foto o PDF, opcional)<input id="apArchivo" type="file" accept="image/*,application/pdf"></label>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><label class="btn sec" style="cursor:pointer">Subir comprobante (opcional)<input id="apArchivo" type="file" accept="image/*,application/pdf" hidden></label><span class="det nomArch">Foto o PDF</span></div>
               <input id="apNota" placeholder="Nota (opcional), ej. pagué también la multa">
               <div class="fila"><span class="det estado"></span><button class="btn" id="apEnviar">Avisar pago</button></div>
               <span class="det">Queda como "avisado" hasta que el aviso del administrador lo confirme. El comprobante solo lo ven tú y el comité.</span>
