@@ -133,14 +133,17 @@ async function cargar() {
     if (!E.d && !E.todoListo) { try { const c = JSON.parse(localStorage.getItem('datos_' + E.codigo) || 'null'); if (c && c.yo) { E.carga = (c.yo.rol === 'comite' || c.yo.rol === 'admin') ? E.codigo : ''; E.d = preparar(c); E.viejo = true; pintar(); } } catch (e) {} }
     const d = E.todoListo || await (await fetch(API + '?todo=1&codigo=' + encodeURIComponent(E.codigo))).json();
     E.todoListo = null;
-    if (d && d.yo) { try { localStorage.setItem('datos_' + E.codigo, JSON.stringify(d)); } catch (e) {} }
+    let igual = false;
+    if (d && d.yo) { try { const nuevo = JSON.stringify(d); igual = localStorage.getItem('datos_' + E.codigo) === nuevo; localStorage.setItem('datos_' + E.codigo, nuevo); } catch (e) {} }
     if (d.error) throw new Error(d.error);
     if (d.invitacion) { ls.set('codigo', ''); d.codigo = E.codigo; return crearUsuario(d); }
     if (!d.informes || !d.yo) throw new Error('backend');
     E.carga = (d.yo.rol === 'comite' || d.yo.rol === 'admin') ? E.codigo : '';
-    const escribiendo = E.viejo && (/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') || document.querySelector('details[open]'));
+    // Si lo que llegó es igual a lo que ya se ve, solo se quita el "Actualizando…" (sin repintar ni avisar).
+    if (E.viejo && igual && E.d) { E.viejo = false; ls.set('codigo', E.codigo); document.querySelectorAll('.actualizando').forEach(x => x.remove()); return; }
+    const escribiendo = E.viejo && (/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') || document.querySelector('details[open]'));
     E.d = preparar(d); ls.set('codigo', E.codigo); E.viejo = false;
-    if (escribiendo) { const b = document.getElementById('hayNuevo'); if (b) b.hidden = false; } else pintar();
+    if (escribiendo) { document.querySelectorAll('.actualizando').forEach(x => x.remove()); const b = document.getElementById('hayNuevo'); if (b) b.hidden = false; } else pintar();
   } catch (e) {
     if (e.message === 'backend') return login('El backend todavía no está actualizado a la versión 14.');
     if (E.viejo && E.d && e.message !== 'Código no válido') { E.viejo = false; pintar(); return; } // sin conexión: se queda con lo último que vio
