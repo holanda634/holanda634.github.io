@@ -286,10 +286,16 @@ function pintar() {
     <div class="col">
       <div class="top"><button class="marcaM" id="menuM" aria-expanded="${E.menuM ? 'true' : 'false'}">${icono('marca')}Holanda 634<svg class="flechaM" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="saludoTop">Hola, <strong>${esc(d.yo.nombre)}</strong>${d.depto ? ' · depto ' + esc(d.depto) : ''}${E.carga ? ' · ' + rol() : ''}</span><span style="display:flex;align-items:center;gap:12px">${E.viejo ? '<span class="det actualizando">Actualizando…</span>' : ''}<button class="link" id="hayNuevo" hidden>Hay datos nuevos · ver</button><button class="link" id="salir">Salir</button><span class="avatar">${esc(d.depto || 'A')}</span></span></div>
       ${E.menuM ? `<div class="menuM" id="menuPanel"><div class="menuCaja"><div class="menuGrid">${NAV().map(([k, n]) => `<button data-vm="${k}" class="${E.vista === k ? 'on' : ''}">${icono(k)}<span>${n}</span></button>`).join('')}</div>${instalarHtml('menu')}<div class="menuYo"><span class="avatar">${esc(d.depto || 'A')}</span><div><strong>${esc(d.yo.nombre)}</strong><div class="det">${d.depto ? 'Depto ' + esc(d.depto) : 'Administración'}${E.carga ? ' · ' + rol() : ''}</div></div><button class="btn sec" id="salirM">Cerrar sesión</button></div></div></div>` : ''}
-      <main>${(E.vista === 'mi' && d.depto) ? cabMi(d) : ['edificio', 'arreglos', 'deptos', 'docs'].includes(E.vista) ? '' : `<div class="cab-${E.vista}"><h1>${esc(t)}</h1><div class="det">${esc(sub)}</div></div>`}${V[E.vista](d)}</main>
+      <main>${contenidoMain(d)}</main>
     </div>`;
   conectar();
 }
+function contenidoMain(d) {
+  const [t, sub] = CABEZA[E.vista](d);
+  return `${(E.vista === 'mi' && d.depto) ? cabMi(d) : ['edificio', 'arreglos', 'deptos', 'docs'].includes(E.vista) ? '' : `<div class="cab-${E.vista}"><h1>${esc(t)}</h1><div class="det">${esc(sub)}</div></div>`}${V[E.vista](d)}`;
+}
+/** Vista previa de otra sección (para el deslizamiento), sin tocar el estado. */
+function previaMain(v) { const g = { vista: E.vista, arreglo: E.arreglo }; E.vista = v; E.arreglo = null; let h = ''; try { h = contenidoMain(E.d); } catch (e) {} E.vista = g.vista; E.arreglo = g.arreglo; return h; }
 function ir(v, sinHist) { E.menuM = false; const antes = E.vista; if (v !== E.vista) E.arreglo = null; E.vista = v;
   if (!sinHist && v !== antes) { if (!history.state) history.replaceState({ v: antes }, ''); history.pushState({ v }, ''); }
   pintar(); window.scrollTo(0, 0); }
@@ -1160,12 +1166,19 @@ function abrirVisor(url, titulo) {
 }
 function cerrarVisor() { const v = document.getElementById('visor'); if (v) { v.remove(); document.body.style.overflow = ''; } }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarVisor(); });
-/* Celular: deslizar a los lados = pasar a la sección siguiente o anterior; la pantalla sigue al dedo y la otra entra desde el borde. */
+/* Celular: deslizar a los lados = pasar a la sección siguiente o anterior; la otra pantalla viene pegada al lado, como un carrusel. */
 (() => {
-  let t0 = null;
+  let t0 = null, fant = null;
   const desliza = el => { for (let p = el; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if ((o === 'auto' || o === 'scroll') && p.scrollWidth > p.clientWidth + 2) return true; } return false; };
   const vecina = dx => { const orden = NAV().map(n => n[0]), i = orden.indexOf(E.vista), j = i + (dx < 0 ? 1 : -1); return i < 0 || j < 0 || j >= orden.length ? null : orden[j]; };
-  const main = () => document.querySelector('main');
+  const main = () => document.querySelector('main:not(.fantasma)');
+  const quitarFant = () => { if (fant) { fant.remove(); fant = null; } };
+  const ponerFant = (v, lado) => { quitarFant(); const m = main(); if (!m) return; const r = m.getBoundingClientRect(), top = Math.max(r.top, 0);
+    fant = document.createElement('main'); fant.className = 'fantasma'; fant.dataset.v = v; fant.dataset.lado = lado; fant.innerHTML = previaMain(v);
+    Object.assign(fant.style, { position: 'fixed', top: top + 'px', left: '0', width: r.width + 'px', bottom: '0', overflow: 'hidden', pointerEvents: 'none', zIndex: '3', background: 'transparent' });
+    m.parentElement.appendChild(fant); };
+  const mover = (m, x, trans) => { [m, fant].forEach(el => { if (!el) return; el.style.transition = trans || 'none'; });
+    m.style.transform = `translateX(${x}px)`; if (fant) fant.style.transform = `translateX(${x + (fant.dataset.lado === 'der' ? 1 : -1) * window.innerWidth}px)`; };
   document.addEventListener('touchstart', e => { t0 = null;
     if (!E.d || e.touches.length !== 1 || !matchMedia('(max-width:760px)').matches || E.menuM || document.getElementById('visor')) return;
     const el = e.target; if (el.closest('input,textarea,select,aside,.top') || desliza(el)) return;
@@ -1173,18 +1186,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarVisor(
   document.addEventListener('touchmove', e => { if (!t0) return; const c = e.touches[0], dx = c.clientX - t0.x, dy = c.clientY - t0.y;
     if (!t0.modo) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; t0.modo = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v'; }
     if (t0.modo !== 'h') return; const m = main(); if (!m) return;
-    const d = vecina(dx) ? dx : dx / 4; // sin vecina: resiste
-    m.style.transition = 'none'; m.style.transform = `translateX(${d}px)`; m.style.opacity = String(1 - Math.min(Math.abs(d) / window.innerWidth, 1) * 0.4); }, { passive: true });
+    const v = vecina(dx), lado = dx < 0 ? 'der' : 'izq';
+    if (v && (!fant || fant.dataset.v !== v)) ponerFant(v, lado); if (!v) quitarFant();
+    mover(m, v ? dx : dx / 4); }, { passive: true });
   document.addEventListener('touchend', e => { if (!t0) return; const r = t0; t0 = null; if (r.modo !== 'h') return;
     const m = main(); if (!m) return; const c = e.changedTouches[0], dx = c.clientX - r.x, W = window.innerWidth;
     const rapido = Math.abs(dx) > 40 && Date.now() - r.t < 300, destino = vecina(dx);
-    if (!destino || (Math.abs(dx) < W * 0.28 && !rapido)) { m.style.transition = 'transform .22s ease-out, opacity .22s'; m.style.transform = ''; m.style.opacity = ''; return; }
-    const sale = dx < 0 ? -W : W;
-    m.style.transition = 'transform .16s ease-in, opacity .16s'; m.style.transform = `translateX(${sale}px)`; m.style.opacity = '.6';
-    setTimeout(() => { E.deptoSel = null; ir(destino); const n = main(); if (!n) return;
-      n.style.transition = 'none'; n.style.transform = `translateX(${-sale}px)`; n.style.opacity = '.6';
-      requestAnimationFrame(() => requestAnimationFrame(() => { n.style.transition = 'transform .26s cubic-bezier(.2,.8,.2,1), opacity .26s'; n.style.transform = ''; n.style.opacity = ''; })); }, 160); }, { passive: true });
-  document.addEventListener('touchcancel', () => { if (t0 && t0.modo === 'h') { const m = main(); if (m) { m.style.transition = 'transform .2s'; m.style.transform = ''; m.style.opacity = ''; } } t0 = null; }, { passive: true });
+    if (!destino || !fant || (Math.abs(dx) < W * 0.28 && !rapido)) { mover(m, 0, 'transform .22s ease-out'); setTimeout(() => { quitarFant(); m.style.transform = ''; }, 230); return; }
+    mover(m, dx < 0 ? -W : W, 'transform .22s cubic-bezier(.2,.8,.2,1)');
+    setTimeout(() => { quitarFant(); E.deptoSel = null; ir(destino); }, 220); }, { passive: true });
+  document.addEventListener('touchcancel', () => { const m = main(); if (m) { m.style.transform = ''; } quitarFant(); t0 = null; }, { passive: true });
 })();
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.closest('#visor') || e.ctrlKey || e.metaKey || e.shiftKey) return;
