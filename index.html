@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <meta name="theme-color" content="#fbfaf6">
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <link rel="icon" href="/favicon.png?v=2">
@@ -1169,15 +1169,16 @@ function cerrarVisor() { const v = document.getElementById('visor'); if (v) { v.
 document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarVisor(); });
 /* Celular: deslizar a los lados = pasar a la sección siguiente o anterior; la otra pantalla viene pegada al lado, como un carrusel. */
 (() => {
-  let t0 = null, fant = null;
+  let t0 = null, fant = null, marco = null;
   const desliza = el => { for (let p = el; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if ((o === 'auto' || o === 'scroll') && p.scrollWidth > p.clientWidth + 2) return true; } return false; };
   const vecina = dx => { const orden = NAV().map(n => n[0]), i = orden.indexOf(E.vista), j = i + (dx < 0 ? 1 : -1); return i < 0 || j < 0 || j >= orden.length ? null : orden[j]; };
   const main = () => document.querySelector('main:not(.fantasma)');
-  const quitarFant = () => { if (fant) { fant.remove(); fant = null; } };
+  const quitarFant = () => { if (marco) marco.remove(); marco = null; fant = null; };
   const ponerFant = (v, lado) => { quitarFant(); const m = main(); if (!m) return; const r = m.getBoundingClientRect(), top = Math.max(r.top, 0);
+    marco = document.createElement('div'); Object.assign(marco.style, { position: 'fixed', top: top + 'px', left: '0', right: '0', bottom: '0', overflow: 'hidden', pointerEvents: 'none', zIndex: '3' });
     fant = document.createElement('main'); fant.className = 'fantasma'; fant.dataset.v = v; fant.dataset.lado = lado; fant.innerHTML = previaMain(v);
-    Object.assign(fant.style, { position: 'fixed', top: top + 'px', left: '0', width: r.width + 'px', bottom: '0', overflow: 'hidden', pointerEvents: 'none', zIndex: '3', background: 'transparent' });
-    m.parentElement.appendChild(fant); };
+    Object.assign(fant.style, { width: r.width + 'px', background: 'transparent' });
+    marco.appendChild(fant); m.parentElement.appendChild(marco); };
   const mover = (m, x, trans) => { [m, fant].forEach(el => { if (!el) return; el.style.transition = trans || 'none'; });
     m.style.transform = `translateX(${x}px)`; if (fant) fant.style.transform = `translateX(${x + (fant.dataset.lado === 'der' ? 1 : -1) * window.innerWidth}px)`; };
   document.addEventListener('touchstart', e => { t0 = null;
