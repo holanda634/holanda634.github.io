@@ -96,6 +96,7 @@ button.marcaM{border:0;background:none;font-family:inherit;cursor:pointer;paddin
 @keyframes entraDer{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}@keyframes entraIzq{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
 .soloM{display:none!important}
 @media (max-width:760px){.instalar.soloM{display:flex!important;align-items:center;gap:12px;background:var(--card);border:1px solid var(--linea);border-radius:16px;padding:12px;margin:0 0 14px;box-shadow:var(--sombra);position:relative}.instalar>div{flex:1;min-width:0;font-size:14px}.instalar strong{font-weight:600}.instalar .det{font-size:12.5px;margin-top:2px}.instalar .det b{color:var(--ink);font-weight:600}.instalar .btn{padding:8px 14px;font-size:13px;white-space:nowrap}.instalar .isq{width:40px;height:40px;flex:none}.instalar.enMenu{margin:0 14px 12px;box-shadow:none;background:#f6f2ea;border-color:var(--suave)}.instX{position:absolute;top:2px;right:6px;border:0;background:none;font-size:16px;color:var(--gris);cursor:pointer;padding:2px 4px}}
+@media (max-width:760px){.portada .ilus{position:relative;z-index:2;width:100%;margin:0 0 -26px}.portada .saludo{padding-top:34px!important}.portada .lado{z-index:1}}
 </style>
 </head>
 <body>
@@ -696,8 +697,8 @@ const V = {
             <div class="big">${c ? peso(c.total) : '—'}</div>
             <div class="fila" style="font-size:14px;margin-top:4px"><span>Pagar hasta el ${esc(plazo.replace(/ de \d{4}$/, ''))}</span><span aria-hidden="true">→</span></div></button></div></section>
       <div class="atajos">
-        ${!d.depto ? atajo('data-ir="pend"', 'pend', 'verde', 'Pendientes', 'Respaldos y preguntas') : atajo('data-ir="mi"', 'mi', 'verde', 'Mi depto', (c ? peso(c.total) : '—') + (deuda ? ' · con deuda' : ' · al día'))}
-        ${atajo('data-ir="edificio"', 'edificio', 'terra', 'El edificio', 'Gasto ' + esc(mesCorto(d.ult)) + ' ' + peso(m.informe.totalGastos))}
+        ${!d.depto ? atajo('data-ir="pend"', 'pend', 'verde', 'Pendientes', 'Respaldos y preguntas') : atajo('data-ir="mi"', 'mi', 'verde', 'Mi depto', (c ? peso(c.total) : '—') + (deuda ? ' · con&nbsp;deuda' : ' · al&nbsp;día'))}
+        ${atajo('data-ir="edificio"', 'edificio', 'terra', 'El edificio', 'GGCC ' + esc(mesCorto(d.ult)) + ' ' + peso(m.informe.totalGastos))}
         ${atajo('data-ir="arreglos"', 'arreglos', 'ocre', 'Arreglos', enCurso(d).length ? enCurso(d).length + ' en curso' : 'Nada pendiente')}
         ${atajo('data-ir="deptos"', 'deptos', 'verde', 'Deptos y vecinos', deudores.length ? deudores.length + ' con deuda' : 'Todos al día')}
         ${atajo('data-ir="docs"', 'docs', 'arena', 'Documentos', nAct ? nAct + (nAct === 1 ? ' acta' : ' actas') : 'Actas y otros')}
