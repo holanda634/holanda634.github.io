@@ -86,6 +86,8 @@ button.marcaM{border:0;background:none;font-family:inherit;cursor:pointer;paddin
 @media (max-width:760px){.tlect{display:none}.lectM{display:flex;flex-direction:column}.lm{padding:10px 4px;border-top:1px solid var(--suave);display:flex;flex-direction:column;gap:2px}.lm .det{font-size:12.5px}.lm .det b{font-weight:600;color:var(--ink)}.lm1{display:flex;align-items:center;gap:10px}.lm1 strong{font-weight:600;width:56px}.lm1 .lmM{flex:1;font-variant-numeric:tabular-nums;font-weight:600}.lm1 .chip{font-size:11px}.lm.on{background:#eef3ea;border-radius:10px;padding:10px 8px;border-top-color:transparent}.lm.on strong,.lm.on .lmM{color:var(--verde)}.lm.vacia strong{color:#a39a86}.lm .lnota{color:var(--ambar)}.repGas{grid-template-columns:1fr}.repGas>div{display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:10px}.repGas>div>span.det:last-child:not(:first-child){grid-column:1/-1;font-size:12px}.repGas strong{grid-column:2;grid-row:1;font-size:16px}.tablaWrap:has(.lectM){overflow-x:visible}}
 @media (max-width:760px){.tpagos colgroup,.tpagos thead{display:none}.tpagos,.tpagos tbody{display:block;width:100%}.tpagos tr{display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:2px;padding:10px 2px;border-top:1px solid var(--suave)}.tpagos tr>*{border:0!important;padding:0!important;white-space:normal;background:none!important;position:static!important}.tpagos th{font-weight:600!important;color:var(--ink)!important;font-size:14px!important}.tpagos td:nth-child(2){text-align:right;font-weight:600;color:var(--ink)}.tpagos td:nth-child(2) .det{font-weight:400}.tpagos td:nth-child(3){grid-row:2;grid-column:1;text-align:left!important;font-size:12.5px;color:var(--gris)}.tpagos td:nth-child(3):before{content:'Recibo N° '}.tpagos td.acc{grid-column:1/-1;text-align:left!important;margin-top:4px}.tablaWrap:has(.tpagos){overflow-x:visible}}
 @media (max-width:760px){.tarr th,.tarr td{white-space:normal;padding:7px 5px}.tarr th:nth-child(2),.tarr td:nth-child(2){display:none}.tarr .chip{white-space:normal}.portada .ilus{width:100%;margin:0 0 -44px}}
+@media (max-width:760px){html,body{overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}.tablaWrap,.tabs,.depChips{touch-action:auto}main.entraDer{animation:entraDer .22s ease-out}main.entraIzq{animation:entraIzq .22s ease-out}}
+@keyframes entraDer{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}@keyframes entraIzq{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -1121,6 +1123,20 @@ function abrirVisor(url, titulo) {
 }
 function cerrarVisor() { const v = document.getElementById('visor'); if (v) { v.remove(); document.body.style.overflow = ''; } }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarVisor(); });
+/* Celular: deslizar a los lados = pasar a la sección siguiente o anterior. */
+(() => {
+  let t0 = null;
+  const desliza = el => { for (let p = el; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if ((o === 'auto' || o === 'scroll') && p.scrollWidth > p.clientWidth + 2) return true; } return false; };
+  document.addEventListener('touchstart', e => { t0 = null;
+    if (!E.d || e.touches.length !== 1 || !matchMedia('(max-width:760px)').matches || E.menuM || document.getElementById('visor')) return;
+    const el = e.target; if (el.closest('input,textarea,select,aside,.top') || desliza(el)) return;
+    t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }; }, { passive: true });
+  document.addEventListener('touchend', e => { if (!t0) return; const c = e.changedTouches[0], dx = c.clientX - t0.x, dy = c.clientY - t0.y; const r = t0; t0 = null;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - r.t > 800) return;
+    const orden = NAV().map(n => n[0]), i = orden.indexOf(E.vista), j = i + (dx < 0 ? 1 : -1);
+    if (i < 0 || j < 0 || j >= orden.length) return;
+    E.deptoSel = null; ir(orden[j]); const m = document.querySelector('main'); if (m) m.classList.add(dx < 0 ? 'entraDer' : 'entraIzq'); }, { passive: true });
+})();
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.closest('#visor') || e.ctrlKey || e.metaKey || e.shiftKey) return;
   const fila = a.closest('tr, .pers, .rows > div, .card'), nombre = fila ? (fila.querySelector('th, strong') || {}).textContent : '';
