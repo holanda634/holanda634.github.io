@@ -290,7 +290,18 @@ function pintar() {
     </div>`;
   conectar();
 }
-function ir(v) { E.menuM = false; if (v !== E.vista) E.arreglo = null; E.vista = v; pintar(); window.scrollTo(0, 0); }
+function ir(v, sinHist) { E.menuM = false; const antes = E.vista; if (v !== E.vista) E.arreglo = null; E.vista = v;
+  if (!sinHist && v !== antes) { if (!history.state) history.replaceState({ v: antes }, ''); history.pushState({ v }, ''); }
+  pintar(); window.scrollTo(0, 0); }
+/* Botón atrás del celular o navegador: vuelve por las secciones visitadas; cierra primero el visor o el menú. */
+window.addEventListener('popstate', e => {
+  if (!E.d) return;
+  const actual = { v: E.vista, a: E.arreglo || null };
+  if (document.getElementById('visor')) { cerrarVisor(); history.pushState(actual, ''); return; }
+  if (E.menuM) { E.menuM = false; pintar(); history.pushState(actual, ''); return; }
+  const st = e.state || { v: 'inicio' };
+  E.vista = st.v || 'inicio'; E.arreglo = st.a || null; E.deptoSel = null; pintar(); window.scrollTo(0, 0);
+});
 
 /* ---------- piezas ---------- */
 const estadoPago = p => (!p || p.monto === '' || p.monto == null) ? ['Sin pago informado', 'mal'] : ['Pagó ' + peso(p.monto), 'ok'];
@@ -1187,7 +1198,11 @@ function conectar() {
   const selM = document.getElementById('selMes'); if (selM) selM.addEventListener('change', () => { E.mes = selM.value; pintar(); });
   q('[data-scroll]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.scroll)?.scrollIntoView({ behavior: 'smooth' })));
   q('[data-preg]').forEach(b => b.addEventListener('click', () => { E.todasPreg = true; ir('edificio'); }));
-  q('[data-arr]').forEach(b => b.addEventListener('click', () => { E.arreglo = b.dataset.arr; E.tabArrF = 'cot'; pintar(); window.scrollTo(0, 0); }));
+  q('[data-arr]').forEach(b => b.addEventListener('click', () => {
+    if (!b.dataset.arr && history.state && history.state.a) { history.back(); return; }
+    E.arreglo = b.dataset.arr; E.tabArrF = 'cot';
+    if (E.arreglo) { if (!history.state) history.replaceState({ v: E.vista }, ''); history.pushState({ v: 'arreglos', a: E.arreglo }, ''); }
+    pintar(); window.scrollTo(0, 0); }));
   q('[data-avisar]').forEach(b => b.addEventListener('click', () => { E.avisarArr = !E.avisarArr; pintar(); if (E.avisarArr) setTimeout(() => g('aTit')?.focus(), 30); }));
   q('[data-tmi]').forEach(b => b.addEventListener('click', () => { E.tabMi = b.dataset.tmi; }, true));
   q('[data-taf]').forEach(b => b.addEventListener('click', () => { E.tabArrF = b.dataset.taf; pintar(); }));
