@@ -97,6 +97,7 @@ button.marcaM{border:0;background:none;font-family:inherit;cursor:pointer;paddin
 .soloM{display:none!important}
 @media (max-width:760px){.instalar.soloM{display:flex!important;align-items:center;gap:12px;background:var(--card);border:1px solid var(--linea);border-radius:16px;padding:12px;margin:0 0 14px;box-shadow:var(--sombra);position:relative}.instalar>div{flex:1;min-width:0;font-size:14px}.instalar strong{font-weight:600}.instalar .det{font-size:12.5px;margin-top:2px}.instalar .det b{color:var(--ink);font-weight:600}.instalar .btn{padding:8px 14px;font-size:13px;white-space:nowrap}.instalar .isq{width:40px;height:40px;flex:none}.instalar.enMenu{margin:0 14px 12px;box-shadow:none;background:#f6f2ea;border-color:var(--suave)}.instX{position:absolute;top:2px;right:6px;border:0;background:none;font-size:16px;color:var(--gris);cursor:pointer;padding:2px 4px}}
 @media (max-width:760px){.portada .ilus{position:relative;z-index:2;width:100%;margin:0 0 -26px}.portada .saludo{padding-top:34px!important}.portada .lado{z-index:1}}
+.top .marcaM svg:first-child,aside .marca svg{background:var(--verde)!important;color:#fbfaf6!important;border-radius:8px;padding:4px;width:30px!important;height:30px!important;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -229,7 +230,7 @@ function crearUsuario(inv, hecho) {
 const ICO = {
   inicio: '<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
   mi: '<path d="M5 21V4h11v17M16 7h3v14M12 13v1M3 21h18"/>',
-  edificio: '<path d="M4 21V8l8-5 8 5v13M9 21v-5h6v5M8 11h2M14 11h2"/>',
+  edificio: '<path d="M5 21V4h14v17M3 21h18M9 8h1.5M13.5 8H15M9 12h1.5M13.5 12H15M10 21v-4.5h4V21"/>',
   meses: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   deptos: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/>',
   docs: '<path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/>',
@@ -710,7 +711,7 @@ const V = {
           <div style="white-space:pre-line;margin-top:6px">${esc(t1.length > 70 ? a.texto : rest.join('\n'))}</div>
           ${E.carga && a.fila ? `<div style="text-align:right;margin-top:8px"><button class="link quitarAn" data-fila="${esc(a.fila)}" data-i="${i}" style="font-size:12px;color:var(--rojo)">Quitar anuncio</button></div>` : ''}</details>`; }).join('')
         : '<p class="det" style="margin:0">Todavía no hay anuncios. El comité y el admin pueden publicarlos desde Pendientes.</p>'}
-      <p class="det">Datos leídos de los correos del administrador.</p>`;
+`;
   },
 
   deptos(d) {
