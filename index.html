@@ -938,7 +938,6 @@ const V = {
     const comprometido = faltaPago.reduce((t, x) => t + num(x.monto), 0);
     const esCom = ['comite', 'admin'].includes(d.yo.rol);
     return `<div class="cabMi"><div class="edifSel conCurita" style="width:190px;flex:none"><img src="${HERO}" alt=""><svg class="curita" viewBox="-5 -40 130 124" aria-hidden="true" overflow="visible"><g transform="rotate(-28 60 22)"><rect x="4" y="8" width="112" height="28" rx="14" fill="#e9c9a3" stroke="#c99b6b" stroke-width="1.5"/><rect x="40" y="10" width="40" height="24" rx="4" fill="#f4dfc4" stroke="#d7b18a" stroke-width="1"/>${[0,1,2].map(i=>[0,1].map(j=>`<circle cx="${50+i*10}" cy="${17+j*10}" r="1.4" fill="#c99b6b"/>`).join('')).join('')}<circle cx="16" cy="18" r="1.2" fill="#d7b18a"/><circle cx="24" cy="26" r="1.2" fill="#d7b18a"/><circle cx="96" cy="18" r="1.2" fill="#d7b18a"/><circle cx="104" cy="26" r="1.2" fill="#d7b18a"/></g></svg></div><div><h1>Arreglos</h1>
-        <div class="det" style="max-width:520px">Lo que hay que reparar en el edificio: desde que alguien lo avisa hasta que se paga y se sabe de qué fondo salió.</div>
         <button class="btn" data-avisar style="margin-top:10px">${E.avisarArr ? 'Cerrar el aviso' : '+ Avisar un problema'}</button></div></div>
       ${E.avisarArr ? `<div class="card" id="avisar" style="display:flex;flex-direction:column;gap:10px"><div class="fila" style="align-items:center;gap:12px;justify-content:flex-start">${isq('arreglos', 'ocre')}<span><span style="display:block">Avisar un problema</span><span class="det">Algo que hay que arreglar en el edificio. Lo ve todo el mundo.${esCom ? ' El comité también puede registrar algo que ya se hizo y se pagó.' : ''}</span></span><button class="link" data-avisar style="margin-left:auto">Cerrar</button></div>
         <form id="fArreglo"><input id="aTit" maxlength="120" placeholder="Qué pasa (ej. gotera en la escalera del 3er piso)">
@@ -955,7 +954,7 @@ const V = {
           <div class="lbl">En curso</div>
           <div class="big" style="margin:2px 0 10px">${cur.length} ${cur.length === 1 ? 'arreglo' : 'arreglos'}</div>
           <div class="arrCifras"><span><strong>${porCotizar.length}</strong> por cotizar</span><span><strong>${porAprobar.length}</strong> por aprobar</span><span><strong>${faltaPago.length}</strong> aprobados sin pago</span></div>
-          <div class="lbl" style="border-top:1px solid rgba(255,255,255,.2);padding-top:10px;margin-top:14px">${comprometido ? `<strong style="color:#fff">${peso(comprometido)}</strong> aprobados que todavía no aparecen pagados` : 'No hay plata aprobada pendiente de pago'}</div>
+          <div class="lbl" style="border-top:1px solid rgba(255,255,255,.2);padding-top:10px;margin-top:14px">${comprometido ? `<strong style="color:#fff">${peso(comprometido)}</strong> aprobados que todavía no aparecen pagados` : 'No hay pendientes de pago'}</div>
         </div>
         <div class="miLado">
           <div class="card" style="display:flex;gap:12px;align-items:center">${isq('mi', 'terra')}<span style="flex:1"><span class="lbl">Pagado en arreglos · ${ano}</span><strong style="display:block;font-weight:600">${pagAno.length} ${pagAno.length === 1 ? 'arreglo' : 'arreglos'}</strong></span><strong style="font-weight:700">${peso(totAno)}</strong></div>
