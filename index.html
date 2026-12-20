@@ -97,6 +97,8 @@ button.marcaM{border:0;background:none;font-family:inherit;cursor:pointer;paddin
 .soloM{display:none!important}
 @media (max-width:760px){.instalar.soloM{display:flex!important;align-items:center;gap:12px;background:var(--card);border:1px solid var(--linea);border-radius:16px;padding:12px;margin:0 0 14px;box-shadow:var(--sombra);position:relative}.instalar>div{flex:1;min-width:0;font-size:14px}.instalar strong{font-weight:600}.instalar .det{font-size:12.5px;margin-top:2px}.instalar .det b{color:var(--ink);font-weight:600}.instalar .btn{padding:8px 14px;font-size:13px;white-space:nowrap}.instalar .isq{width:40px;height:40px;flex:none}.instalar.enMenu{margin:0 14px 12px;box-shadow:none;background:#f6f2ea;border-color:var(--suave)}.instX{position:absolute;top:2px;right:6px;border:0;background:none;font-size:16px;color:var(--gris);cursor:pointer;padding:2px 4px}}
 @media (max-width:760px){.portada .ilus{position:relative;z-index:2;width:100%;margin:0 0 -26px}.portada .saludo{padding-top:34px!important}.portada .lado{z-index:1}}
+.unaLinea{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plazoFila{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;white-space:nowrap}
+@media (max-width:760px){.plazoFila{font-size:15px}.miLado>*{min-height:82px}.miLado>details:not([open]){display:flex;flex-direction:column;justify-content:center}.miLado .card{padding:14px 16px}.miLado strong{font-size:15px}}
 </style>
 </head>
 <body>
@@ -890,9 +892,10 @@ const V = {
     return `
       <div class="miTop">
         <div class="verde miCobro">
-          <div class="lbl">Total a pagar · cobro de ${esc(mesTxt(d.ult))}${esc(emitido)}</div>
+          <div class="lbl unaLinea">Cobro ${esc(mesCorto(d.ult).replace(/^./, x => x.toUpperCase()))}${esc(emitido)}</div>
           <div class="big" style="margin:2px 0 8px">${peso(c.total)}</div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>Pagar hasta el <strong>${esc(plazoPago(d))}</strong></span>${deuda ? chip('Con deuda de ' + peso(deuda), 'mal') : chip('Al día', 'ok')}</div>
+          <div class="plazoFila"><span>Pagar hasta el <strong>${esc(plazoPago(d).replace(/ de \d{4}$/, ''))}</strong></span>${deuda ? chip('Con deuda', 'mal') : chip('Al día', 'ok')}</div>
+          ${deuda ? `<div class="lbl" style="margin-top:6px">Incluye deuda anterior de <strong style="color:#fff">${peso(deuda)}</strong></div>` : ''}
           <div class="lbl" style="border-top:1px solid rgba(255,255,255,.2);padding-top:10px;margin-top:14px">Tu parte del gasto común: <strong style="color:#fff">${esc(pct)}%</strong> del total del edificio</div>
         </div>
         <div class="miLado">
@@ -904,7 +907,7 @@ const V = {
               <div class="fila"><span class="det estado"></span><button class="btn" id="apEnviar">Avisar pago</button></div>
               <span class="det">Queda como "avisado" hasta que el aviso del administrador lo confirme. El comprobante solo lo ven tú y el comité.</span>
             </div></details>
-          <div class="card" style="display:flex;gap:12px;align-items:center">${isq('pend', 'verde')}<span style="flex:1"><span class="lbl">Último pago</span><strong style="display:block;font-weight:600">${p && p.boleta ? 'Recibo N° ' + esc(p.boleta) + ' · ' + fechaTxt(p.fecha) : 'Sin pago informado en el aviso'}</strong></span><span class="${stC}" style="font-weight:600">${p && p.monto !== '' ? peso(p.monto) : ''}</span></div>
+          <div class="card" style="display:flex;gap:12px;align-items:center">${isq('pend', 'verde')}<span style="flex:1"><span class="lbl">Último pago</span><strong style="display:block;font-weight:600">${p && p.boleta ? 'Recibo N° ' + esc(p.boleta) + (p.fecha ? ' · ' + (+String(p.fecha).slice(8, 10)) + '/' + (+String(p.fecha).slice(5, 7)) : '') : 'Sin pago informado en el aviso'}</strong></span><span class="${stC}" style="font-weight:600">${p && p.monto !== '' ? peso(p.monto) : ''}</span></div>
         </div>
       </div>
       ${transfMes.map(t => `<div class="card fila" style="border-color:var(--verde)"><div><div class="lbl">Recibimos tu transferencia</div><strong>${peso(t.monto)} el ${esc(fechaTxt(t.fecha))}</strong> <span class="det">· ${esc(t.banco)}</span></div>${chip('Recibido', 'ok')}</div>`).join('')}
