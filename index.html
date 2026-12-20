@@ -99,6 +99,8 @@ button.marcaM{border:0;background:none;font-family:inherit;cursor:pointer;paddin
 @media (max-width:760px){.portada .ilus{position:relative;z-index:2;width:100%;margin:0 0 -26px}.portada .saludo{padding-top:34px!important}.portada .lado{z-index:1}}
 .unaLinea{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plazoFila{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;white-space:nowrap}
 @media (max-width:760px){.plazoFila{font-size:15px}.miLado>*{min-height:82px}.miLado>details:not([open]){display:flex;flex-direction:column;justify-content:center}.miLado .card{padding:14px 16px}.miLado strong{font-size:15px}}
+.fpagoM{display:none}
+@media (max-width:760px){.tpagos tr{padding:7px 2px;row-gap:0}.tpagos .pagadoEl{display:none}.fpagoM{display:inline}.tpagos td:nth-child(3){align-self:center}.tpagos td.acc{grid-column:2;grid-row:2;margin-top:0;text-align:right!important;font-size:12px}.tpagos td.acc .pq,.tpagos td:nth-child(2) .pq{font-size:11px}}
 </style>
 </head>
 <body>
@@ -598,8 +600,7 @@ function fichaComp(d, otro) {
     <div class="det" style="margin:2px 0 10px">${esc(el.propietario || '')}${igual ? ' · paga el mismo % que tú' : ''}</div>
     <table class="tcomp tficha"><thead><tr><th></th><th class="yo">Tú</th><th>${esc(el.depto)}</th><th>Diferencia</th></tr></thead><tbody>
     ${filas.map(([t, f, , k]) => { const dif = f(el) - f(yo);
-      return `<tr${k ? ' class="sub"' : ''}><th>${t}</th><td class="yo">${peso(f(yo))}</td><td>${peso(f(el))}</td><td class="det">${dif ? (dif > 0 ? '+' : '') + peso(dif) : '='}</td></tr>`; }).join('')}</tbody></table>
-    <div class="det" style="margin-top:8px">${igual ? 'Con el mismo %, el gasto común y los fondos deberían ser iguales; la diferencia normal está en el agua caliente y en las deudas.' : 'Los % son distintos, así que el gasto común no tiene por qué coincidir.'}</div>`;
+      return `<tr${k ? ' class="sub"' : ''}><th>${t}</th><td class="yo">${peso(f(yo))}</td><td>${peso(f(el))}</td><td class="det">${dif ? (dif > 0 ? '+' : '') + peso(dif) : '='}</td></tr>`; }).join('')}</tbody></table>`;
 }
 
 /** Constancia de pago imprimible, armada con los datos del aviso del administrador. */
@@ -837,7 +838,7 @@ const V = {
           <div><span class="det">Calefacción · ${rgm.pCalef}%</span><strong>${peso(rgm.calef)}</strong><span class="det">se reparte por el % de gasto común</span></div>
           <div><span class="det">Agua caliente · ${rgm.pAgua}%</span><strong>${peso(rgm.agua)}</strong><span class="det">÷ ${lect(rgm.m3)} m³ de todos los medidores = ${peso(rgm.precio)} por m³</span></div></div>` : '';
       return `<h2 style="margin-top:22px">Lecturas de tu medidor</h2><div class="card tablaWrap">${resumen}<table class="tcomp tlect"><thead><tr><th></th><th>Lectura anterior</th><th>Lectura actual</th><th>Consumo</th><th>Precio m³</th><th>Agua caliente</th><th>Calefacción</th><th style="text-align:left">Revisión</th></tr></thead><tbody>${filas}</tbody></table><div class="lectM">${mob.join('')}</div>
-        <div class="det" style="margin:10px 2px 4px">La boleta de gas de la caldera se divide en dos con un porcentaje que fija la administración cada mes: la calefacción se reparte por el % de gasto común de cada depto (aunque no uses los radiadores) y el agua caliente se divide por los m³ que marcaron todos los medidores. La revisión comprueba que actual − anterior sea tu consumo, que la lectura anterior sea la actual del mes pasado, y que tu agua caliente y tu calefacción salgan de ese reparto. Para saber si la lectura es real, compara la lectura actual con el número de tu medidor.</div></div>`; };
+</div>`; };
     const mias = alertasDe(d.alertas.filter(a => a.estado !== 'cerrada'), dep);
     const carpeta = links(m.informe.carpetaRespaldos)[0];
     const avisos = (d.pagosAvisados || []).filter(a => mismo(a.depto, dep));
@@ -866,11 +867,11 @@ const V = {
     const barraGas = x => x.g ? fila(x.pp, num(x.g.consumoM3) / maxG * 88, 0, '', m3(x.g.consumoM3), ICO_LLAMA) : fila(x.pp, null);
     const conExtra = hist.some(x => x.c && num(x.c.cuotaExtra));
     const T0 = E.tabMi || 'comp';
-    const tabs = [['comp', 'Comparación'], ['meses', 'Últimos meses'], ['gas', 'Gas'], ['pagos', 'Pagos'], ...(mias.length ? [['preg', 'Preguntas · ' + mias.length]] : []), ['gente', 'Quiénes entran']];
+    const tabs = [['comp', 'Comparación'], ['meses', 'Últimos meses'], ['gas', 'Gas'], ['pagos', 'Pagos'], ...(mias.length ? [['preg', 'Preguntas · ' + mias.length]] : [])];
     const T = tabs.some(t => t[0] === T0) ? T0 : 'meses';
     const sub = {
       meses: () => hist.length ? `<div class="card graf">${[...hist].reverse().map(barraMes).join('')}
-          <div class="det" style="margin-top:6px">Gasto de cada mes, sin deuda anterior.${conExtra ? ' En ámbar, la cuota extraordinaria: pasa por encima para ver qué fue.' : ''} Toca un mes para verlo abajo.</div></div>` : '<p class="det">Todavía no hay meses anteriores.</p>',
+          <div class="det" style="margin-top:6px">El gasto de cada mes no considera las deudas.${conExtra ? ' En amarillo aparecen cuotas extraordinarias u otros extras.' : ''} Toca un mes para verlo abajo.</div></div>` : '<p class="det">Todavía no hay meses anteriores.</p>',
       comp: () => (E.compSel = E.compSel || (par && par.depto), '') + `<div class="card tablaWrap tablaComp7">${tablaComp(d, E.compSel)}</div>
         <h2>Compara tu depto con otro</h2>
         <div class="depChips">${d.mes(mesVista(d)).cobros.filter(c => !mismo(c.depto, d.depto)).map(c => `<button data-cmp="${esc(c.depto)}" class="${mismo(c.depto, E.compSel) ? 'on' : ''}">${esc(c.depto)}</button>`).join('')}</div>
@@ -881,11 +882,11 @@ const V = {
           <div class="det" style="margin-top:4px">Este mes ${m3(g.consumoM3)}, ${peso(g.totalGas)}.${dif !== null ? ` ${dif > 0 ? dif + '% más' : dif < 0 ? -dif + '% menos' : 'Lo mismo'} que en ${esc(mesTxt(ga.pp))}.` : ''}${gas.length > 2 ? ` Tu promedio de ${gas.length} meses es ${m3(prom)}.` : ''}</div></div>${tablaLect()}` : '<p class="det">No hay lecturas de gas para tu depto.</p>',
       pagos: () => `<div class="card tablaWrap">${histPagos.length ? `<table class="tcomp tpagos"><colgroup><col style="width:140px"><col style="width:150px"><col style="width:110px"><col></colgroup><thead><tr><th>Mes</th><th>Monto</th><th>N° de recibo</th><th></th></tr></thead><tbody>${histPagos.map(x => { const tiene = x.p && x.p.monto !== '' && x.p.monto != null;
           const extra = [...x.tr.map(t => 'Transferencia ' + peso(t.monto) + ' · ' + fechaTxt(t.fecha)), ...x.av.map(a => 'Avisado ' + peso(a.monto))];
-          return `<tr><th>${esc(mesTxt(x.pp))}</th><td>${tiene ? peso(x.p.monto) : '<span class="det">—</span>'}${tiene && x.p.fecha ? `<div class="det pq">pagado el ${esc(fechaTxt(x.p.fecha))}</div>` : ''}${extra.map(t => `<div class="det pq">${esc(t)}</div>`).join('')}</td>
-            <td>${tiene && x.p.boleta ? esc(x.p.boleta) : '<span class="det">—</span>'}</td>
+          return `<tr><th>${esc(mesTxt(x.pp))}</th><td>${tiene ? peso(x.p.monto) : '<span class="det">—</span>'}${tiene && x.p.fecha ? `<div class="det pq pagadoEl">pagado el ${esc(fechaTxt(x.p.fecha))}</div>` : ''}${extra.map(t => `<div class="det pq">${esc(t)}</div>`).join('')}</td>
+            <td>${tiene && x.p.boleta ? esc(x.p.boleta) : '<span class="det">—</span>'}${tiene && x.p.fecha ? `<span class="fpagoM"> · pagado ${+String(x.p.fecha).slice(8, 10)}/${+String(x.p.fecha).slice(5, 7)}</span>` : ''}</td>
             <td class="acc">${tiene ? `<button class="link constancia" data-pp="${esc(x.pp)}">Descargar constancia</button>` : ''}${x.comp.map(u => ` · <a href="${esc(u)}" target="_blank" rel="noopener">Tu comprobante</a>`).join('')}</td></tr>`; }).join('')}</tbody></table>`
           : '<span class="det">No hay pagos informados.</span>'}
-          <div class="det" style="margin:8px 2px 2px;font-size:12px">Son los pagos que el administrador informa en cada aviso, las transferencias que llegaron al correo del edificio y los pagos que avisaste tú. La constancia la arma la app con los datos del aviso: sirve como respaldo, pero no reemplaza el recibo timbrado del administrador.</div></div>`,
+          <div class="det" style="margin:8px 2px 2px;font-size:12px">Los pagos reflejan lo informado por el administrador en el mes siguiente o la recepción de transferencia automatizada. La constancia es de la app, pero no reemplaza el recibo timbrado que entrega el administrador.</div></div>`,
       preg: () => mias.map(a => pregunta(a)).join(''),
       gente: () => personasDepto(d).replace(/^\s*<h2>[^<]*<\/h2>/, ''),
     };
@@ -916,6 +917,7 @@ const V = {
       <h2>De qué se compone · ${esc(mesTxt(pm))}</h2><div class="card">${desglose(cm, repartoGas(d.mes(pm)))}</div>
       <div class="tabs" style="margin-top:6px">${tabs.map(([k, t]) => `<button data-tm="${k}" class="${T === k ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>
       ${sub[T]()}
+      <h2>Usuarios en el depto</h2>${sub.gente()}
       ${carpeta ? `<p><a href="${esc(carpeta)}" target="_blank" rel="noopener">Ver tu aviso de cobro original y los Word del mes</a></p>` : ''}`;
   },
 
