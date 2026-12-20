@@ -98,9 +98,11 @@ button.marcaM{border:0;background:none;font-family:inherit;cursor:pointer;paddin
 @media (max-width:760px){.instalar.soloM{display:flex!important;align-items:center;gap:12px;background:var(--card);border:1px solid var(--linea);border-radius:16px;padding:12px;margin:0 0 14px;box-shadow:var(--sombra);position:relative}.instalar>div{flex:1;min-width:0;font-size:14px}.instalar strong{font-weight:600}.instalar .det{font-size:12.5px;margin-top:2px}.instalar .det b{color:var(--ink);font-weight:600}.instalar .btn{padding:8px 14px;font-size:13px;white-space:nowrap}.instalar .isq{width:40px;height:40px;flex:none}.instalar.enMenu{margin:0 14px 12px;box-shadow:none;background:#f6f2ea;border-color:var(--suave)}.instX{position:absolute;top:2px;right:6px;border:0;background:none;font-size:16px;color:var(--gris);cursor:pointer;padding:2px 4px}}
 @media (max-width:760px){.portada .ilus{position:relative;z-index:2;width:100%;margin:0 0 -26px}.portada .saludo{padding-top:34px!important}.portada .lado{z-index:1}}
 .unaLinea{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plazoFila{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;white-space:nowrap}
-@media (max-width:760px){.plazoFila{font-size:15px}.miLado>*{min-height:82px}.miLado>details:not([open]){display:flex;flex-direction:column;justify-content:center}.miLado .card{padding:14px 16px}.miLado strong{font-size:15px}}
+@media (max-width:760px){.plazoFila{font-size:15px}.miLado>*{min-height:82px;flex:none!important}.miLado>details:not([open]){display:flex;flex-direction:column;justify-content:center}.miLado .card{padding:14px 16px}.miLado strong{font-size:15px}}
 .fpagoM{display:none}
 @media (max-width:760px){.tpagos tr{padding:7px 2px;row-gap:0}.tpagos .pagadoEl{display:none}.fpagoM{display:inline}.tpagos td:nth-child(3){align-self:center}.tpagos td.acc{grid-column:2;grid-row:2;margin-top:0;text-align:right!important;font-size:12px}.tpagos td.acc .pq,.tpagos td:nth-child(2) .pq{font-size:11px}}
+#selMes{width:190px}.subDeuda{margin-top:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;font-size:13.5px}.subDeuda>div{display:flex;justify-content:space-between;gap:10px;color:#e4ecdf}.subDeuda strong{color:#fff;font-weight:700}
+@media (max-width:760px){.fondosG{flex-wrap:wrap}.fondosG>span:nth-child(2){flex:1 1 calc(100% - 64px)!important;min-width:0}.fondosG>span:last-child{flex:1 1 100%;text-align:left!important;padding-left:56px;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}.fondosG>span:last-child>*{display:inline!important}}
 </style>
 </head>
 <body>
@@ -1025,26 +1027,24 @@ const V = {
 </div>`;
     return `
       <div class="cabMi"><div class="edifSel" style="width:190px;flex:none"><img src="${HERO}" alt=""></div><div><h1>Holanda 634</h1>
-        <div class="selMes"><button class="flecha" data-mes="${esc(d.periodos[i + 1] || '')}" ${d.periodos[i + 1] ? '' : 'disabled'} aria-label="Mes anterior">‹</button>
-          <select id="selMes" aria-label="Elegir mes">${d.todosMeses.map(x => { const ok = d.periodos.includes(x); return `<option value="${esc(x)}" ${x === p ? 'selected' : ''} ${ok ? '' : 'disabled'}>${esc(cap(mesTxt(x)))}${ok ? '' : ' · sin informe'}</option>`; }).join('')}</select>
-          <button class="flecha" data-mes="${esc(d.periodos[i - 1] || '')}" ${i > 0 ? '' : 'disabled'} aria-label="Mes siguiente">›</button></div>
-        <div class="det">${m.cobros.length} deptos${inf.fechaEmision ? ' · aviso emitido el ' + esc(fechaTxt(inf.fechaEmision)) : ''}${carp ? ` · <a href="${esc(carp)}" target="_blank" rel="noopener">Word originales</a>` : ''}</div></div></div>
+        <div class="selMes"><select id="selMes" aria-label="Elegir mes">${d.todosMeses.map(x => { const ok = d.periodos.includes(x), [aa, mm] = x.split('-'); return `<option value="${esc(x)}" ${x === p ? 'selected' : ''} ${ok ? '' : 'disabled'}>${esc(cap(MESES[+mm - 1].slice(0, 3)) + ' ' + aa)}${ok ? '' : ' · sin aviso'}</option>`; }).join('')}</select></div></div></div>
       <div class="miTop">
         <div class="verde miCobro">
           <div class="lbl">Gasto del mes · ${esc(mesTxt(p))}</div>
           <div class="big" style="margin:2px 0 8px">${peso(inf.totalGastos)}</div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>Cobrado a los deptos <strong>${peso(inf.totalCobrado)}</strong></span>${chip('incluye ' + peso(inf.totalFondo) + ' a fondos', 'ok')}</div>
-          <div class="lbl" style="border-top:1px solid rgba(255,255,255,.2);padding-top:10px;margin-top:14px">${deud.length ? `<strong style="color:#fff">${deud.length} de ${m.cobros.length} deptos con deuda</strong> · ${peso(porCobrar)} por cobrar (${esc(deud.map(x => x.depto).join(' y '))})` : 'Todos los deptos al día'}</div>
+          <div class="subDeuda">${deud.length ? deud.map(x => `<div><span>Depto ${esc(x.depto)} con deuda</span><strong>${peso(x.saldoAnterior)}</strong></div>`).join('') : '<div><span>Todos los deptos al día</span></div>'}</div>
         </div>
         <div class="miLado">
-          <div class="card" style="display:flex;gap:12px;align-items:center">${isq('edificio', 'verde')}<span style="flex:1"><span class="lbl">Fondos del edificio</span><strong style="display:block;font-weight:600">Reserva ${peso(resv)} · Reparaciones ${peso(repv)}</strong></span><span style="text-align:right"><strong style="color:var(--verde);font-weight:700">${peso(fT)}</strong><span class="det" style="display:block">${difT === null ? '' : difT === 0 ? 'sin cambio' : (difT > 0 ? '+' : '−') + peso(Math.abs(difT)) + ' vs. ' + esc(mesCorto(d.periodos[i + 1]))}</span>${gastosFondo(m.fondos).length ? `<span class="det" style="display:block;color:var(--terra)">gastado ${peso(gastosFondo(m.fondos).reduce((t, x) => t + num(x.monto), 0))}</span>` : ''}</span></div>
+          <div class="card fondosG" style="display:flex;gap:12px;align-items:center">${isq('edificio', 'verde')}<span style="flex:1"><span class="lbl">Fondos del edificio</span><strong style="display:block;font-weight:600">Reserva ${peso(resv)} · Reparaciones ${peso(repv)}</strong></span><span style="text-align:right"><strong style="color:var(--verde);font-weight:700">${peso(fT)}</strong><span class="det" style="display:block">${difT === null ? '' : difT === 0 ? 'sin cambio' : (difT > 0 ? '+' : '−') + peso(Math.abs(difT)) + ' vs. ' + esc(mesCorto(d.periodos[i + 1]))}</span>${gastosFondo(m.fondos).length ? `<span class="det" style="display:block;color:var(--terra)">gastado ${peso(gastosFondo(m.fondos).reduce((t, x) => t + num(x.monto), 0))}</span>` : ''}</span></div>
           <button class="card" data-ir="preg" style="display:flex;gap:12px;align-items:center;text-align:left;font:inherit;cursor:pointer">${isq('preg', abiertasMes.length ? 'ocre' : 'verde')}<span style="flex:1"><span class="lbl">Preguntas abiertas</span><strong style="display:block;font-weight:600">${abiertasMes.length ? abiertasMes.length + (abiertasMes.length === 1 ? ' pregunta' : ' preguntas') + ' de este mes' : 'Nada raro este mes'}</strong></span><span class="det">Ver →</span></button>
         </div>
       </div>
       <h2>De qué se compone · ${esc(mesTxt(p))}</h2>
       <div class="card">${compone}</div>
       ${detalleMes(d, m, extraFondos)}
-      <p class="det" style="margin:0"><button class="link" data-ir="preg">Ver todas las preguntas (${d.abiertas.length} esperan al admin)</button></p>`;
+      <p class="det" style="margin:0"><button class="link" data-ir="preg">Ver todas las preguntas (${d.abiertas.length} esperan al admin)</button></p>
+      ${carp ? `<p class="det" style="margin:0"><a href="${esc(carp)}" target="_blank" rel="noopener">Ver los Word originales del aviso de ${esc(mesTxt(p))}</a></p>` : ''}`;
   },
 
   pend(d) {
